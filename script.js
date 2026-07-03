@@ -1,15 +1,15 @@
-const campoSenha = document.querySelector("#campo-senha");
+const campoSenha = document.getElementById("campo-senha");
 
-const botaoMais = document.querySelector("#aumentar");
-const botaoMenos = document.querySelector("#diminuir");
-const numeroCaracteres = document.querySelector("#numero-caracteres");
+const botaoMais = document.getElementById("aumentar");
+const botaoMenos = document.getElementById("diminuir");
+const numeroCaracteres = document.getElementById("numero-caracteres");
 
-const maiusculas = document.querySelector("#maiusculas");
-const minusculas = document.querySelector("#minusculas");
-const numeros = document.querySelector("#numeros");
-const simbolos = document.querySelector("#simbolos");
+const maiusculas = document.getElementById("maiusculas");
+const minusculas = document.getElementById("minusculas");
+const numeros = document.getElementById("numeros");
+const simbolos = document.getElementById("simbolos");
 
-const barraForca = document.querySelector("#forca");
+const barraForca = document.getElementById("forca");
 
 let tamanhoSenha = 12;
 
@@ -18,12 +18,7 @@ const letrasMinusculas = "abcdefghijklmnopqrstuvwxyz";
 const numerosLista = "0123456789";
 const simbolosLista = "!@#$%&*()-_=+[]{}<>?/";
 
-function atualizarNumero() {
-    numeroCaracteres.textContent = tamanhoSenha;
-}
-
 function gerarSenha() {
-
     let caracteres = "";
 
     if (maiusculas.checked) caracteres += letrasMaiusculas;
@@ -31,47 +26,54 @@ function gerarSenha() {
     if (numeros.checked) caracteres += numerosLista;
     if (simbolos.checked) caracteres += simbolosLista;
 
-    if (caracteres === "") {
+    if (caracteres.length === 0) {
         campoSenha.value = "";
+        barraForca.style.width = "0%";
         return;
     }
 
     let senha = "";
 
     for (let i = 0; i < tamanhoSenha; i++) {
-        const indice = Math.floor(Math.random() * caracteres.length);
-        senha += caracteres[indice];
+        const randomIndex = Math.floor(Math.random() * caracteres.length);
+        senha += caracteres[randomIndex];
     }
 
     campoSenha.value = senha;
 
-    calcularForca();
+    atualizarForca();
 }
 
-function calcularForca() {
+function atualizarForca() {
+    let score = 0;
 
-    let pontos = 0;
+    if (tamanhoSenha >= 8) score++;
+    if (tamanhoSenha >= 12) score++;
+    if (tamanhoSenha >= 16) score++;
 
-    if (tamanhoSenha >= 8) pontos++;
-    if (tamanhoSenha >= 12) pontos++;
+    const tipos = [
+        maiusculas.checked,
+        minusculas.checked,
+        numeros.checked,
+        simbolos.checked
+    ].filter(Boolean).length;
 
-    if (maiusculas.checked) pontos++;
-    if (minusculas.checked) pontos++;
-    if (numeros.checked) pontos++;
-    if (simbolos.checked) pontos++;
+    score += tipos;
 
-    if (pontos <= 2) {
-        barraForca.style.width = "33%";
+    if (score <= 2) {
+        barraForca.style.width = "30%";
         barraForca.style.background = "#F44336";
-    }
-    else if (pontos <= 4) {
-        barraForca.style.width = "66%";
+    } else if (score <= 4) {
+        barraForca.style.width = "65%";
         barraForca.style.background = "#FFC107";
-    }
-    else {
+    } else {
         barraForca.style.width = "100%";
         barraForca.style.background = "#00C851";
     }
+}
+
+function atualizarNumero() {
+    numeroCaracteres.textContent = tamanhoSenha;
 }
 
 botaoMais.addEventListener("click", () => {
